@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cuestionario de repaso · CheckIn</title>
+<style>
+    :root {
+        --fondo: #f6f5f0;
+        --superficie: #fdfcf8;
+        --borde: #dad8ce;
+        --texto: #1e2a3a;
+        --texto-suave: #5a6474;
+        --oscuro: #101826;
+        --primario: #0b6e70;
+        --primario-oscuro: #085557;
+        --acento: #e8a33d;
+        --exito: #1d5a22;
+        --exito-fondo: #e7f4e8;
+        --exito-borde: #a8d3ab;
+        --error: #8c1d14;
+        --error-fondo: #fbe9e7;
+        --error-borde: #efb4ad;
+        --radio: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        background: var(--fondo);
+        color: var(--texto);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.55;
+    }
+
+    header {
+        background: var(--oscuro);
+        color: #fff;
+        padding: 2rem 1.5rem;
+    }
+
+    header .contenido-encabezado {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    header h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.8rem;
+    }
+
+    header p {
+        margin: 0;
+        color: #c9d3df;
+    }
+
+    main {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 1.5rem;
+    }
+
+    .intro {
+        background: var(--superficie);
+        border: 1px solid var(--borde);
+        border-left: 5px solid var(--acento);
+        border-radius: var(--radio);
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .intro p { margin: 0.25rem 0; }
+
+    .pregunta {
+        background: var(--superficie);
+        border: 1px solid var(--borde);
+        border-radius: var(--radio);
+        padding: 1rem 1.25rem 1.15rem;
+        margin: 0 0 1rem;
+        min-width: 0;
+    }
+
+    .pregunta legend {
+        display: block;
+        width: 100%;
+        padding: 0;
+        margin-bottom: 0.75rem;
+        font-weight: 600;
+    }
+
+    .numero {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.7rem;
+        height: 1.7rem;
+        padding: 0 0.35rem;
+        margin-right: 0.4rem;
+        border-radius: 999px;
+        background: var(--primario);
+        color: #fff;
+        font-size: 0.85rem;
+        vertical-align: 0.1rem;
+    }
+
+    .categoria {
+        display: inline-block;
+        margin-right: 0.5rem;
+        padding: 0.1rem 0.55rem;
+        border-radius: 999px;
+        background: #e6f1f1;
+        color: #0b4f51;
+        border: 1px solid #a9cfd0;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        vertical-align: 0.15rem;
+    }
+
+    .opcion {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        padding: 0.6rem 0.75rem;
+        margin: 0.35rem 0;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        background: #fff;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s;
+    }
+
+    .opcion:hover {
+        border-color: var(--primario);
+        background: #f2f9f9;
+    }
+
+    .opcion input {
+        margin-top: 0.3rem;
+        accent-color: var(--primario);
+        flex: 0 0 auto;
+    }
+
+    .letra {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 1.35rem;
+        height: 1.35rem;
+        border-radius: 50%;
+        background: #ecebe4;
+        color: var(--texto-suave);
+        font-size: 0.75rem;
+        font-weight: 700;
+        margin-top: 0.05rem;
+    }
+
+    .texto-opcion { flex: 1; }
+
+    code {
+        background: #ecebe4;
+        padding: 0.08rem 0.3rem;
+        border-radius: 4px;
+        font-size: 0.92em;
+    }
+
+    .explicacion {
+        margin-top: 0.75rem;
+        padding: 0.65rem 0.85rem;
+        border-left: 4px solid var(--primario);
+        border-radius: 0 8px 8px 0;
+        background: #eef6f6;
+        font-size: 0.95rem;
+    }
+
+    .explicacion strong { color: var(--primario-oscuro); }
+
+    .pregunta.acertada { border-color: var(--exito-borde); }
+    .pregunta.fallada { border-color: var(--error-borde); }
+
+    .opcion.correcta {
+        background: var(--exito-fondo);
+        border-color: var(--exito-borde);
+    }
+
+    .opcion.correcta .letra {
+        background: var(--exito);
+        color: #fff;
+    }
+
+    .opcion.elegida-mal {
+        background: var(--error-fondo);
+        border-color: var(--error-borde);
+    }
+
+    .opcion.elegida-mal .letra {
+        background: var(--error);
+        color: #fff;
+    }
+
+    .acciones {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin: 1.5rem 0;
+    }
+
+    button {
+        font: inherit;
+        font-weight: 600;
+        border: 0;
+        border-radius: 8px;
+        padding: 0.7rem 1.25rem;
+        cursor: pointer;
+    }
+
+    .btn-primario {
+        background: var(--primario);
+        color: #fff;
+    }
+
+    .btn-primario:hover { background: var(--primario-oscuro); }
+
+    .btn-secundario {
+        background: #fff;
+        color: var(--texto);
+        border: 1px solid var(--borde);
+    }
+
+    .btn-secundario:hover { border-color: var(--primario); color: var(--primario); }
+
+    .resultado {
+        background: var(--superficie);
+        border: 1px solid var(--borde);
+        border-radius: var(--radio);
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .resultado h2 { margin: 0 0 0.25rem; }
+
+    .puntaje {
+        font-size: 2.4rem;
+        font-weight: 700;
+        color: var(--primario);
+        line-height: 1;
+    }
+
+    .categorias {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .chip {
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        border: 1px solid var(--borde);
+        background: #fff;
+        font-size: 0.85rem;
+    }
+
+    .chip.ok { background: var(--exito-fondo); border-color: var(--exito-borde); color: var(--exito); }
+    .chip.mal { background: var(--error-fondo); border-color: var(--error-borde); color: var(--error); }
+
+    footer {
+        text-align: center;
+        color: var(--texto-suave);
+        font-size: 0.85rem;
+        padding: 1rem 1.5rem 2rem;
+    }
+
+    @media (max-width: 560px) {
+        header { padding: 1.5rem 1rem; }
+        main { padding: 1rem; }
+        .pregunta { padding: 0.9rem 1rem; }
+        .categoria { display: block; width: fit-content; margin: 0.35rem 0 0.15rem; }
+    }
+
+    @media print {
+        header { background: #fff; color: #000; }
+        header p { color: #333; }
+        .acciones, #corregir, #reiniciar { display: none !important; }
+        .pregunta { break-inside: avoid; }
+    }
+</style>
+</head>
+<body>
+<header>
+    <div class="contenido-encabezado">
+        <h1>Cuestionario de repaso</h1>
+        <p>CheckIn Aerolínea · Seminario de Lenguajes II</p>
+    </div>
+</header>
+
+<main>
+    <section class="intro">
+        <p><strong>Cómo usarlo:</strong> elegí una respuesta por pregunta y presioná <strong>Corregir</strong>. No hay límite de tiempo.</p>
+        <p>Al corregir vas a ver la respuesta correcta y una explicación. Las preguntas cubren API, capas, persistencia, reglas de negocio y web.</p>
+        <p id="contador-preguntas"><strong>36 preguntas</strong> de múltiple choice.</p>
+    </section>
+
+    <form id="formulario" novalidate>
+        <div id="preguntas"></div>
+
+        <div class="acciones">
+            <button type="submit" class="btn-primario" id="corregir">Corregir</button>
+            <button type="button" class="btn-secundario" id="reiniciar" hidden>Reiniciar</button>
+        </div>
+    </form>
+
+    <section class="resultado" id="resultado" hidden aria-live="polite"></section>
+</main>
+
+<footer>Material de estudio · CheckIn · SL2</footer>
+
+<script>
+    const preguntas = [
+        {
+            categoria: "API y HTTP",
+            enunciado: "Para dar de alta un pasajero, ¿qué petición usa la web?",
+            opciones: [
+                "GET <code>/api/Pasajero</code> con los datos en la URL.",
+                "POST <code>/api/Pasajero</code> con un <code>PasajeroRequest</code> en el cuerpo.",
+                "PUT <code>/api/Pasajero/{id}</code> con el pasajero en el cuerpo.",
+                "POST <code>/api/Pasajero/{id}</code> sin cuerpo."
+            ],
+            correcta: 1,
+            explicacion: "<strong>POST</strong> se usa para crear. El controlador recibe el cuerpo con <code>[FromBody]</code> y lo valida en la capa de servicio."
+        },
+        {
+            categoria: "API y HTTP",
+            enunciado: "¿Qué devuelve la API cuando el alta de un pasajero sale bien?",
+            opciones: [
+                "200 OK con el pasajero completo.",
+                "201 Created con <code>{ id, mensaje }</code> y la cabecera <code>Location</code>.",
+                "204 No Content sin cuerpo.",
+                "302 Found redirigiendo al detalle."
+            ],
+            correcta: 1,
+            explicacion: "El controlador usa <code>CreatedAtAction</code>: responde <strong>201</strong>, agrega <code>Location</code> con la URL del recurso y devuelve el id para que la web navegue al detalle."
+        },
+        {
+            categoria: "API y HTTP",
+            enunciado: "¿Qué endpoint lista los equipajes de un pasajero?",
+            opciones: [
+                "GET <code>/api/Equipaje/{idPasajero}</code>",
+                "GET <code>/api/Pasajero/{idPasajero}/equipajes</code>",
+                "GET <code>/api/Equipaje?idPasajero={idPasajero}</code>",
+                "POST <code>/api/Equipaje/{idPasajero}</code>"
+            ],
+            correcta: 0,
+            explicacion: "El controlador expone <code>GET api/Equipaje/{idPasajero}</code> y devuelve la lista de equipajes o <strong>404</strong> si el pasajero no existe."
+        },
+        {
+            categoria: "API y HTTP",
+            enunciado: "Para modificar el peso de un equipaje existente, ¿qué petición corresponde?",
+            opciones: [
+                "POST <code>/api/Equipaje/{idPasajero}</code> con <code>{ pesoKg }</code>.",
+                "PATCH <code>/api/Pasajero/{idPasajero}</code>.",
+                "PUT <code>/api/Equipaje/{idPasajero}/{idEquipaje}</code> con <code>{ pesoKg }</code>.",
+                "PUT <code>/api/Pasajero/{idPasajero}</code>."
+            ],
+            correcta: 2,
+            explicacion: "<strong>PUT</strong> actualiza un recurso existente. La ruta incluye el id del pasajero y el id del equipaje."
+        },
+        {
+            categoria: "API y HTTP",
+            enunciado: "¿Qué verbo y ruta elimina un pasajero?",
+            opciones: [
+                "GET <code>/api/Pasajero/eliminar/{id}</code>",
+                "DELETE <code>/api/Pasajero/{id}</code>",
+                "POST <code>/api/Pasajero/{id}/delete</code>",
+                "DELETE <code>/api/Pasajero?id={id}</code>"
+            ],
+            correcta: 1,
+            explicacion: "El verbo <strong>DELETE</strong> y la ruta con el id identifican al pasajero a eliminar. La API responde <strong>200</strong> o <strong>400</strong> si no existe."
+        },
+        {
+            categoria: "API y HTTP",
+            enunciado: "Un <code>GET /api/Pasajero/999</code> para un id inexistente devuelve...",
+            opciones: [
+                "200 OK con <code>null</code>.",
+                "204 No Content.",
+                "404 Not Found con un mensaje.",
+                "400 Bad Request."
+            ],
+            correcta: 2,
+            explicacion: "En las consultas GET, si el pasajero no existe el controlador responde <strong>404</strong>. El <strong>400</strong> se reserva para errores de negocio en operaciones."
+        },
+        {
+            categoria: "API y HTTP",
+            enunciado: "Si el servicio rechaza un alta por documento duplicado, el controlador responde...",
+            opciones: [
+                "400 Bad Request con el mensaje en texto plano.",
+                "409 Conflict con <code>ProblemDetails</code>.",
+                "500 Internal Server Error.",
+                "404 Not Found."
+            ],
+            correcta: 0,
+            explicacion: "El servicio devuelve <code>(false, mensaje)</code> y el controlador hace <code>BadRequest(mensaje)</code>. La API no usa <code>ProblemDetails</code> ni un manejador global."
+        },
+        {
+            categoria: "API y HTTP",
+            enunciado: "En <code>[Route(\"api/[controller]\")]</code>, ¿qué representa <code>[controller]</code>?",
+            opciones: [
+                "El nombre del proyecto.",
+                "El nombre de la clase sin el sufijo <code>Controller</code>.",
+                "La carpeta <code>Controllers</code>.",
+                "El verbo HTTP de la acción."
+            ],
+            correcta: 1,
+            explicacion: "Por eso <code>PasajeroController</code> responde en <code>/api/Pasajero</code>, <code>PasajeController</code> en <code>/api/Pasaje</code>, etc."
+        },
+        {
+            categoria: "Capas y DI",
+            enunciado: "¿Cuál es el orden correcto de un pedido dentro de la API?",
+            opciones: [
+                "Controller → Service → Repository → EF Core → SQLite",
+                "Service → Controller → SQLite → Repository",
+                "Repository → Controller → Service → EF Core",
+                "Controller → EF Core → Service → Repository"
+            ],
+            correcta: 0,
+            explicacion: "El controlador recibe HTTP, el servicio aplica reglas, el repositorio accede a los datos, EF Core traduce y SQLite guarda."
+        },
+        {
+            categoria: "Capas y DI",
+            enunciado: "¿Cuál es la responsabilidad del controlador?",
+            opciones: [
+                "Validar las reglas de negocio y acceder a la base.",
+                "Traducir el resultado del servicio a códigos HTTP.",
+                "Dibujar la interfaz de usuario.",
+                "Configurar Entity Framework Core."
+            ],
+            correcta: 1,
+            explicacion: "El controlador solo decide si responde <code>Ok</code>, <code>Created</code>, <code>BadRequest</code> o <code>NotFound</code>. Las reglas están en los servicios."
+        },
+        {
+            categoria: "Capas y DI",
+            enunciado: "Ante un error esperado, ¿qué devuelve normalmente un método de <code>PasajeroService</code>?",
+            opciones: [
+                "Lanza una excepción que atrapa un middleware global.",
+                "Una tupla <code>(bool exito, string mensaje)</code> que el controlador traduce.",
+                "Devuelve directamente un código HTTP.",
+                "Siempre devuelve <code>null</code>."
+            ],
+            correcta: 1,
+            explicacion: "Es el estilo de SL2-Teoria: las excepciones de validación se atrapan dentro del servicio y se convierten en un mensaje. El controlador no ve la excepción."
+        },
+        {
+            categoria: "Capas y DI",
+            enunciado: "¿Para qué existe <code>IPasajeroRepository</code>?",
+            opciones: [
+                "Para que Blazor acceda a la API.",
+                "Para definir el contrato de persistencia y poder cambiar archivo por SQLite sin tocar servicios ni controladores.",
+                "Para validar el documento del pasajero.",
+                "Para generar las vistas HTML."
+            ],
+            correcta: 1,
+            explicacion: "Servicios y controladores dependen de la interfaz. Cambiar la implementación (archivo, SQLite, otra base) solo requiere una nueva clase y cambiar el registro en <code>Program.cs</code>."
+        },
+        {
+            categoria: "Capas y DI",
+            enunciado: "¿Qué fue necesario cambiar para pasar de un archivo de texto a SQLite?",
+            opciones: [
+                "Todos los controladores y servicios.",
+                "Solo el frontend Blazor.",
+                "Una nueva implementación del repositorio, el <code>DbContext</code>, la cadena de conexión y el registro en <code>Program.cs</code>.",
+                "Cambiar las rutas de los endpoints."
+            ],
+            correcta: 2,
+            explicacion: "La interfaz <code>IPasajeroRepository</code> permitió cambiar la persistencia sin modificar controladores ni servicios. Eso se logra con inyección de dependencias."
+        },
+        {
+            categoria: "Capas y DI",
+            enunciado: "¿Qué significa <code>AddScoped&lt;IPasajeroRepository, PasajeroRepositoryEF&gt;()</code>?",
+            opciones: [
+                "Crea una instancia por aplicación.",
+                "Crea una instancia nueva por cada petición HTTP.",
+                "Crea una instancia por cada componente Blazor.",
+                "No crea ninguna instancia: usa una clase estática."
+            ],
+            correcta: 1,
+            explicacion: "<strong>Scoped</strong>: una instancia por request. El <code>DbContext</code> también se registra con esa vida útil."
+        },
+        {
+            categoria: "Persistencia",
+            enunciado: "¿Para qué se llama a <code>Database.EnsureCreated()</code> al arrancar?",
+            opciones: [
+                "Para borrar la base en cada arranque.",
+                "Para crear la base y las tablas si no existen.",
+                "Para ejecutar las migraciones pendientes.",
+                "Para cargar datos de ejemplo."
+            ],
+            correcta: 1,
+            explicacion: "El proyecto no usa migraciones. <code>EnsureCreated</code> crea el esquema la primera vez; si el modelo cambia, hay que borrar la base en desarrollo."
+        },
+        {
+            categoria: "Persistencia",
+            enunciado: "¿Qué efecto tiene <code>AsNoTracking()</code> en las consultas del repositorio?",
+            opciones: [
+                "Guarda automáticamente los cambios.",
+                "Devuelve entidades que EF no sigue; los cambios se persisten solo al llamar a <code>Actualizar</code>.",
+                "Impide leer el pasaje y los equipajes.",
+                "Bloquea la base de datos."
+            ],
+            correcta: 1,
+            explicacion: "Así el repositorio se comporta como el de archivo: devuelve copias y los cambios se guardan explícitamente con <code>SaveChanges</code> dentro de <code>Actualizar</code>."
+        },
+        {
+            categoria: "Persistencia",
+            enunciado: "¿Por qué el documento tiene un índice único además de la validación en el servicio?",
+            opciones: [
+                "Para acelerar la búsqueda por nombre.",
+                "Para que la base rechace duplicados aunque dos altas simultáneas pasen la validación.",
+                "Para generar el Id automáticamente.",
+                "Para permitir documentos repetidos si el pasajero frecuente cambia."
+            ],
+            correcta: 1,
+            explicacion: "Entre la comprobación del servicio y el INSERT otra petición podría insertar el mismo documento. El índice único lo impide y el repositorio traduce el error a <code>false</code>."
+        },
+        {
+            categoria: "Persistencia",
+            enunciado: "¿Cómo se guardan el pasaje y los equipajes en la base?",
+            opciones: [
+                "En una sola columna de texto dentro de <code>Pasajeros</code>.",
+                "En tablas separadas, como tipos owned del pasajero (1 a 1 y 1 a N).",
+                "En archivos aparte.",
+                "No se guardan."
+            ],
+            correcta: 1,
+            explicacion: "EF Core mapea <code>Pasaje</code> a la tabla <code>Pasajes</code> (1 a 1) y <code>Equipajes</code> a <code>Equipajes</code> (1 a N), ambos con la clave foránea <code>PasajeroId</code>."
+        },
+        {
+            categoria: "Persistencia",
+            enunciado: "Si el INSERT falla por el índice único del documento, <code>PasajeroRepositoryEF.Agregar</code>...",
+            opciones: [
+                "Lanza la excepción hasta el controlador.",
+                "Devuelve <code>false</code>, y el servicio lo traduce a documento duplicado.",
+                "Devuelve <code>true</code>.",
+                "Reintenta con otro documento."
+            ],
+            correcta: 1,
+            explicacion: "Atrapa <code>DbUpdateException</code> cuando el código de SQLite es 19 (restricción) y devuelve <code>false</code>. Otros errores de base sí terminan en un 500."
+        },
+        {
+            categoria: "Persistencia",
+            enunciado: "¿Qué relación hay entre <code>PasajeroRepositoryArchivo</code> y <code>PasajeroRepositoryEF</code>?",
+            opciones: [
+                "Ninguna.",
+                "Ambos implementan <code>IPasajeroRepository</code>, por eso son intercambiables.",
+                "EF hereda del repositorio de archivo.",
+                "El de archivo usa EF por dentro."
+            ],
+            correcta: 1,
+            explicacion: "El de archivo quedó comentado como referencia. Al cumplir el mismo contrato, se puede volver a registrar en <code>Program.cs</code> sin cambiar servicios ni controladores."
+        },
+        {
+            categoria: "Reglas de negocio",
+            enunciado: "¿Cuántos equipajes permite la tarifa <code>PE</code>?",
+            opciones: ["1", "2", "3", "4"],
+            correcta: 2,
+            explicacion: "<code>P</code> y <code>B</code> permiten 1; <code>F</code> permite 2; <code>PE</code> permite 3."
+        },
+        {
+            categoria: "Reglas de negocio",
+            enunciado: "¿Cuál es el peso máximo del primer equipaje en un vuelo nacional?",
+            opciones: ["8 kg", "10 kg", "15 kg", "23 kg"],
+            correcta: 0,
+            explicacion: "Primer ítem: <strong>8 kg</strong> nacional y <strong>10 kg</strong> internacional. Los ítems 2 y 3: 15 kg nacional y 23 kg internacional."
+        },
+        {
+            categoria: "Reglas de negocio",
+            enunciado: "¿Cuál es el peso máximo de los ítems 2 y 3 en un vuelo internacional?",
+            opciones: ["8 kg", "10 kg", "15 kg", "23 kg"],
+            correcta: 3,
+            explicacion: "Los ítems 2 y 3 tienen un límite mayor: 15 kg en nacional y <strong>23 kg</strong> en internacional."
+        },
+        {
+            categoria: "Reglas de negocio",
+            enunciado: "Al eliminar el pasaje de un pasajero, ¿qué pasa con sus equipajes?",
+            opciones: [
+                "Se conservan.",
+                "Se eliminan, porque dependen de las reglas del pasaje.",
+                "Pasan a otro pasajero.",
+                "La API devuelve 404."
+            ],
+            correcta: 1,
+            explicacion: "Los límites de equipaje salen de la tarifa y del tipo de vuelo. Sin pasaje no hay reglas que aplicar, así que <code>PasajeService</code> limpia la lista de equipajes."
+        },
+        {
+            categoria: "Reglas de negocio",
+            enunciado: "Al modificar los datos de un pasajero, ¿qué pasa con su pasaje y sus equipajes?",
+            opciones: [
+                "Se borran.",
+                "Se conservan; el PUT no los reemplaza.",
+                "Se duplican.",
+                "Se validan de nuevo contra la tarifa."
+            ],
+            correcta: 1,
+            explicacion: "<code>PasajeroService.Actualizar</code> copia el pasaje y los equipajes existentes al pasajero actualizado antes de guardar."
+        },
+        {
+            categoria: "Web",
+            enunciado: "¿Por qué la web no necesita configurar CORS?",
+            opciones: [
+                "Porque Blazor Server ejecuta las llamadas a la API en el servidor, no desde el navegador.",
+                "Porque la API tiene CORS abierto.",
+                "Porque usa JSON.",
+                "Porque la API y la web están en el mismo puerto."
+            ],
+            correcta: 0,
+            explicacion: "El navegador habla con Blazor por SignalR; es el servidor de Blazor el que usa <code>HttpClient</code> para llamar a la API. No hay una llamada cross-origin desde JavaScript."
+        },
+        {
+            categoria: "Web",
+            enunciado: "Las páginas Blazor dependen de...",
+            opciones: [
+                "<code>HttpClient</code> directamente.",
+                "<code>IPasajeroService</code>, que implementa <code>PasajeroApiClient</code>.",
+                "<code>CheckInDbContext</code>.",
+                "<code>PasajeroRepositoryEF</code>."
+            ],
+            correcta: 1,
+            explicacion: "Las páginas no conocen HTTP ni la URL de la API: piden el servicio por inyección y reciben <code>ResultadoApi</code>."
+        },
+        {
+            categoria: "Web",
+            enunciado: "¿Para qué existe <code>ResultadoApi</code>?",
+            opciones: [
+                "Para lanzar excepciones HTTP.",
+                "Para que las páginas reciban éxito, mensaje y código sin manejar excepciones ni <code>HttpResponseMessage</code>.",
+                "Para guardar en SQLite.",
+                "Para validar formularios."
+            ],
+            correcta: 1,
+            explicacion: "<code>PasajeroApiClient</code> traduce la respuesta HTTP a <code>ResultadoApi</code>; las páginas solo miran <code>Exito</code>, <code>MensajeParaMostrar</code> y <code>Valor</code>."
+        },
+        {
+            categoria: "Web",
+            enunciado: "¿Qué evita <code>InteractiveServerRenderMode(prerender: false)</code>?",
+            opciones: [
+                "Que Blazor use SignalR.",
+                "Que <code>OnInitializedAsync</code> se ejecute dos veces y la API reciba pedidos duplicados.",
+                "Que funcione el CSS.",
+                "Que se pueda navegar entre páginas."
+            ],
+            correcta: 1,
+            explicacion: "Sin prerenderizado, la página se renderiza una sola vez, ya en modo interactivo. Con prerender, la inicialización puede ejecutarse dos veces."
+        },
+        {
+            categoria: "Web",
+            enunciado: "¿Quién decide finalmente si un dato es válido?",
+            opciones: [
+                "Solo el formulario HTML.",
+                "La API (modelos y servicios); la web valida antes para mejorar la experiencia.",
+                "El navegador.",
+                "SQLite."
+            ],
+            correcta: 1,
+            explicacion: "Los formularios usan <code>DataAnnotationsValidator</code> para avisar rápido, pero la validación real y las reglas de negocio están en la API."
+        },
+        {
+            categoria: "Web",
+            enunciado: "Un formulario compartido como <code>FormularioPasajero</code>...",
+            opciones: [
+                "Llama él mismo a la API.",
+                "Valida y avisa al padre con <code>AlGuardar</code>; el padre llama al servicio.",
+                "Guarda directamente en la base.",
+                "Navega siempre al inicio."
+            ],
+            correcta: 1,
+            explicacion: "Así el mismo formulario sirve para el alta (<code>PasajeroNuevo</code>) y para la edición (<code>PasajeroDetalle</code>). El formulario no conoce la API."
+        },
+        {
+            categoria: "Web",
+            enunciado: "Cuando la API devuelve un error de equipaje, ¿dónde se muestra en el detalle?",
+            opciones: [
+                "En una alerta arriba de todo.",
+                "Debajo del campo de peso, como un mensaje de validación.",
+                "En la consola del navegador.",
+                "En un modal."
+            ],
+            correcta: 1,
+            explicacion: "El formulario recibe el parámetro <code>Error</code> y lo muestra con la clase <code>validation-message</code>, debajo del campo correspondiente."
+        },
+        {
+            categoria: "Web",
+            enunciado: "Después de crear un pasajero, la web...",
+            opciones: [
+                "Vuelve a la lista.",
+                "Navega a <code>/pasajeros/{id}</code> usando el id que devolvió la API.",
+                "Recarga la página de inicio.",
+                "No hace nada."
+            ],
+            correcta: 1,
+            explicacion: "El alta devuelve <code>{ id, mensaje }</code>; <code>PasajeroNuevo</code> usa <code>NavigationManager.NavigateTo($\"pasajeros/{resultado.Valor}\")</code>."
+        },
+        {
+            categoria: "Web",
+            enunciado: "En <code>@page \"/pasajeros/{Id:int}\"</code>, ¿qué hace <code>{Id:int}</code>?",
+            opciones: [
+                "Declara una variable global.",
+                "Toma el número de la URL y lo asigna a la propiedad <code>Id</code>.",
+                "Valida que el pasajero exista.",
+                "Crea la ruta de la API."
+            ],
+            correcta: 1,
+            explicacion: "Es un parámetro de ruta con restricción de tipo entero. La página lo recibe en la propiedad <code>[Parameter] public int Id</code>."
+        },
+        {
+            categoria: "Web",
+            enunciado: "¿Dónde se configura la URL de la API que usa la web?",
+            opciones: [
+                "En <code>CheckInDbContext</code>.",
+                "En <code>appsettings.json</code>, sección <code>Api:BaseUrl</code> (o la variable <code>Api__BaseUrl</code>).",
+                "En <code>launchSettings.json</code> de la API.",
+                "Está fija dentro de <code>PasajeroApiClient</code>."
+            ],
+            correcta: 1,
+            explicacion: "<code>ApiOptions</code> se enlaza a la sección <code>Api</code> y se valida al arrancar. En desarrollo vale <code>http://localhost:5008</code>."
+        },
+        {
+            categoria: "Web",
+            enunciado: "Si la API no responde, ¿qué hace <code>PasajeroApiClient</code>?",
+            opciones: [
+                "Lanza una excepción y rompe la pantalla.",
+                "Devuelve <code>ResultadoApi.Falla</code> con \"No se pudo conectar con el servidor. Intente nuevamente.\".",
+                "Reintenta indefinidamente.",
+                "Devuelve <code>null</code> y la página queda en blanco."
+            ],
+            correcta: 1,
+            explicacion: "Atrapa <code>HttpRequestException</code>, <code>TaskCanceledException</code> y <code>JsonException</code>, y las convierte en un resultado con mensaje para que la página lo muestre."
+        }
+    ];
+
+    const letras = ["A", "B", "C", "D"];
+    const formulario = document.getElementById("formulario");
+    const contenedor = document.getElementById("preguntas");
+    const resultado = document.getElementById("resultado");
+    const botonCorregir = document.getElementById("corregir");
+    const botonReiniciar = document.getElementById("reiniciar");
+
+    document.getElementById("contador-preguntas").innerHTML =
+        "<strong>" + preguntas.length + " preguntas</strong> de múltiple choice.";
+
+    function crearPreguntas() {
+        preguntas.forEach((pregunta, i) => {
+            const fieldset = document.createElement("fieldset");
+            fieldset.className = "pregunta";
+            fieldset.dataset.indice = i;
+
+            const legend = document.createElement("legend");
+            legend.innerHTML =
+                '<span class="numero">' + (i + 1) + '</span>' +
+                '<span class="categoria">' + pregunta.categoria + '</span>' +
+                '<span class="enunciado">' + pregunta.enunciado + '</span>';
+            fieldset.appendChild(legend);
+
+            pregunta.opciones.forEach((opcion, j) => {
+                const label = document.createElement("label");
+                label.className = "opcion";
+                label.innerHTML =
+                    '<input type="radio" name="q' + i + '" value="' + j + '">' +
+                    '<span class="letra">' + letras[j] + '</span>' +
+                    '<span class="texto-opcion">' + opcion + '</span>';
+                fieldset.appendChild(label);
+            });
+
+            const explicacion = document.createElement("div");
+            explicacion.className = "explicacion";
+            explicacion.hidden = true;
+            explicacion.innerHTML = pregunta.explicacion;
+            fieldset.appendChild(explicacion);
+
+            contenedor.appendChild(fieldset);
+        });
+    }
+
+    function corregir(evento) {
+        evento.preventDefault();
+
+        let correctas = 0;
+        const porCategoria = {};
+
+        preguntas.forEach((pregunta, i) => {
+            const fieldset = contenedor.querySelector('[data-indice="' + i + '"]');
+            const marcada = formulario.querySelector('input[name="q' + i + '"]:checked');
+            const elegida = marcada ? Number(marcada.value) : -1;
+            const acerto = elegida === pregunta.correcta;
+
+            if (!porCategoria[pregunta.categoria]) {
+                porCategoria[pregunta.categoria] = { bien: 0, total: 0 };
+            }
+            porCategoria[pregunta.categoria].total++;
+            if (acerto) {
+                correctas++;
+                porCategoria[pregunta.categoria].bien++;
+            }
+
+            fieldset.classList.add(acerto ? "acertada" : "fallada");
+
+            fieldset.querySelectorAll(".opcion").forEach((label, j) => {
+                const input = label.querySelector("input");
+                label.classList.toggle("correcta", j === pregunta.correcta);
+                label.classList.toggle("elegida-mal", j === elegida && !acerto);
+                input.disabled = true;
+            });
+
+            fieldset.querySelector(".explicacion").hidden = false;
+        });
+
+        const total = preguntas.length;
+        const porcentaje = Math.round((correctas / total) * 100);
+
+        let mensaje;
+        if (porcentaje >= 90) {
+            mensaje = "Muy bien: estás listo para la evaluación.";
+        } else if (porcentaje >= 70) {
+            mensaje = "Bien: repasá los temas de las preguntas falladas.";
+        } else {
+            mensaje = "Conviene repasar la guía y volver a intentar.";
+        }
+
+        const chips = Object.entries(porCategoria).map(([categoria, datos]) => {
+            const ok = datos.bien === datos.total;
+            return '<span class="chip ' + (ok ? "ok" : "mal") + '">' +
+                categoria + ": " + datos.bien + "/" + datos.total +
+                '</span>';
+        }).join("");
+
+        resultado.innerHTML =
+            '<h2>Resultado: ' + correctas + ' de ' + total + ' (' + porcentaje + '%)</h2>' +
+            '<p class="puntaje">' + porcentaje + '%</p>' +
+            '<p>' + mensaje + '</p>' +
+            '<div class="categorias">' + chips + '</div>';
+
+        resultado.hidden = false;
+        botonCorregir.hidden = true;
+        botonReiniciar.hidden = false;
+        resultado.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function reiniciar() {
+        formulario.reset();
+
+        contenedor.querySelectorAll(".pregunta").forEach(fieldset => {
+            fieldset.classList.remove("acertada", "fallada");
+            fieldset.querySelectorAll(".opcion").forEach(label => {
+                label.classList.remove("correcta", "elegida-mal");
+                label.querySelector("input").disabled = false;
+            });
+            fieldset.querySelector(".explicacion").hidden = true;
+        });
+
+        resultado.hidden = true;
+        resultado.innerHTML = "";
+        botonCorregir.hidden = false;
+        botonReiniciar.hidden = true;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    crearPreguntas();
+    formulario.addEventListener("submit", corregir);
+    botonReiniciar.addEventListener("click", reiniciar);
+</script>
+</body>
+</html>

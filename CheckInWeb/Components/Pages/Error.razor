@@ -1,0 +1,26 @@
+﻿@page "/Error"
+@using System.Diagnostics
+
+@* Pantalla de respaldo para errores no esperados fuera del circuito interactivo.
+   Los errores de la API NO llegan acá: los servicios los devuelven como mensaje. *@
+
+<PageTitle>Error · CheckIn</PageTitle>
+
+<h1>Ocurrió un error</h1>
+<p>No se pudo procesar el pedido. Volvé a intentarlo o regresá al <a href="/">inicio</a>.</p>
+
+@if (ShowRequestId)
+{
+    <p><small>Id del pedido: <code>@RequestId</code></small></p>
+}
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

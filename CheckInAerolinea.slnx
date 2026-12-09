@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CheckInAPI/CheckInAerolinea.csproj" />
+  <Project Path="CheckInWeb/CheckInWeb.csproj" />
+</Solution>

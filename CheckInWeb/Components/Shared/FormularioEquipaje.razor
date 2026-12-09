@@ -1,0 +1,52 @@
+@*
+    Formulario de equipaje, usado para agregar y para modificar el peso.
+    Solo valida que el peso sea mayor a cero; los límites según tarifa, tipo de vuelo
+    y posición del ítem los valida la API y su mensaje se muestra en el detalle.
+*@
+<EditForm Model="Datos" OnValidSubmit="Enviar" class="formulario">
+    <DataAnnotationsValidator />
+
+    <div class="campo">
+        <label for="pesoKg">Peso (kg)</label>
+        <InputNumber id="pesoKg" @bind-Value="Datos.PesoKg" step="0.1" />
+        <ValidationMessage For="() => Datos.PesoKg" />
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Error))
+    {
+        <div class="validation-message" role="alert">@Error</div>
+    }
+
+    <div class="fila-acciones">
+        <button type="submit" class="btn btn-primario" disabled="@Guardando">
+            @(Guardando ? "Guardando…" : TextoBoton)
+        </button>
+        @if (AlCancelar.HasDelegate)
+        {
+            <button type="button" class="btn" @onclick="AlCancelar" disabled="@Guardando">Cancelar</button>
+        }
+    </div>
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired]
+    public DatosEquipaje Datos { get; set; } = default!;
+
+    [Parameter]
+    public bool Guardando { get; set; }
+
+    [Parameter]
+    public string TextoBoton { get; set; } = "Guardar";
+
+    // Mensaje de error que devuelve la API; se muestra debajo del campo, como una validación.
+    [Parameter]
+    public string? Error { get; set; }
+
+    [Parameter]
+    public EventCallback AlGuardar { get; set; }
+
+    [Parameter]
+    public EventCallback AlCancelar { get; set; }
+
+    private Task Enviar() => AlGuardar.InvokeAsync();
+}

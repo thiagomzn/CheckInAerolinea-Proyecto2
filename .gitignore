@@ -1,0 +1,29 @@
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+!CheckInAerolinea.slnLaunch.user
+*.suo
+*.userosscache
+
+# Compilación y publicación
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+TestResults/
+*.binlog
+publish/
+
+# Base de datos local de SQLite
+*.db
+*.db-shm
+*.db-wal
+
+# Herramientas locales
+.opencode/
+
+# Sistema
+.DS_Store
+Thumbs.db
