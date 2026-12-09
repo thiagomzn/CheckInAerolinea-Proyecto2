@@ -386,6 +386,12 @@ curl.exe http://localhost:5008/api/Pasajero/1
 - **Blazor Server**: evita configurar CORS y permite reutilizar C# en todo el flujo.
 - **Sin autenticación, sin pruebas automatizadas y sin migraciones**: el proyecto es académico y usa `EnsureCreated`.
 
+## Material de estudio
+
+- [Cuestionario de repaso (HTML)](MaterialDeEstudio/cuestionario.html)
+- [Guía de estudio](MaterialDeEstudio/guia-de-estudio.md)
+- [Preguntas abiertas de repaso](MaterialDeEstudio/preguntas-abiertas.md)
+
 ## Comandos útiles
 
 ```powershell
